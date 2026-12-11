@@ -85,7 +85,7 @@
   .tipl { font-size:12.5px !important; color:#ffe9a0; font-weight:800 !important; } .tipl.hide { display:none; }
   #pbody .tip { background:rgba(242,193,78,.18); border:1.5px dashed var(--gold); border-radius:12px; padding:8px 10px; margin:0 0 8px; font-size:13.5px; max-width:none; text-align:right; }
   #pad button { border:3px solid #0b1437; text-shadow:0 2px 0 rgba(0,0,0,.35); } #pad #bj { text-shadow:0 1px 0 rgba(255,255,255,.6); border-color:#5a3000; }
-  #mute, #pause { border-width:2.5px; box-shadow:0 3px 0 #0b1437; }
+  #mute { display:grid; place-items:center; } #mute, #pause { border-width:2.5px; box-shadow:0 3px 0 #0b1437; }
   @media (prefers-reduced-motion:reduce) { .logo, .big, .nb, #win::before { animation:none !important; } }
   #start { gap:7px; padding:12px 12px; overflow:auto; justify-content:safe center; }
   #start .logo { font-size:40px; transform:rotate(-2deg); }
@@ -205,7 +205,7 @@
 <div id="app">
   <div id="wrap">
     <canvas id="c"></canvas>
-    <button id="mute" aria-label="מוזיקה">♪</button>
+    <button id="mute" aria-label="להשתיק"></button>
     <button id="pause" aria-label="הפסקה" class="hide">❚❚</button>
     <div id="start" class="ov">
       <button id="me" data-p="map" aria-label="המסע שלי"><canvas id="mecv" width="80" height="80"></canvas><span id="mest"></span></button>
@@ -520,14 +520,25 @@
   const CH = { D:[146.83,220,369.99,440], Gm:[98,146.83,392,466.16], Cm:[130.81,196,311.13,392] };
   const PROG = ['D','Gm','Cm','D','D','Cm','Cm','D','Gm','Gm','D','D','Gm','Gm','D','D'];
   let AC = null, mG, sG, nextT = 0, stepI = 0, musicOn = true, noiseBuf;
+  // sound on phones: iPhone needs the audio started inside a touch, and plays Web Audio through the silent switch only in a "playback" session
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  let audioOk = false, masterG = null, muted = false; try { muted = localStorage.getItem('sulam_mute') === '1'; } catch (e) {}
   function audio() {
-    if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
-    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination);
-    mG = AC.createGain(); mG.gain.value = 0.32; mG.connect(comp); sG = AC.createGain(); sG.gain.value = 0.5; sG.connect(comp);
-    noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.3, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    nextT = AC.currentTime + 0.08; stepI = 0; setInterval(sched, 40);
-  }
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const comp = AC.createDynamicsCompressor(); masterG = AC.createGain(); masterG.gain.value = muted ? 0 : 1; comp.connect(masterG); masterG.connect(AC.destination);
+      mG = AC.createGain(); mG.gain.value = 0.32; mG.connect(comp); sG = AC.createGain(); sG.gain.value = 0.5; sG.connect(comp);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.3, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      nextT = AC.currentTime + 0.08; stepI = 0; setInterval(sched, 40); }
+    if (AC.state !== 'running') { try { const r = AC.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+    if (!audioOk) { audioOk = true;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      try { const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); } catch (e) {}
+      try { const el = document.createElement('audio'); el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); el.loop = true; el.src = SILENT_WAV; const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); window.__keepAudio = el; } catch (e) {} } }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(n => document.addEventListener(n, () => audio(), { capture: true, passive: true }));
+  ['visibilitychange', 'pageshow', 'focus'].forEach(n => addEventListener(n, () => { if (!document.hidden && AC && AC.state !== 'running') { try { AC.resume().catch(() => {}); } catch (e) {} } }));
+  const SPK_ON = '<svg viewBox="0 0 24 24" width="60%" height="60%"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.6 1.8 1.6 5.2 0 7M18.5 6c3 3.3 3 8.7 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  const SPK_OFF = '<svg viewBox="0 0 24 24" width="60%" height="60%"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  function setMute(v) { muted = v; try { localStorage.setItem('sulam_mute', v ? '1' : '0'); } catch (e) {} if (masterG) masterG.gain.value = v ? 0 : 1; $('mute').innerHTML = v ? SPK_OFF : SPK_ON; $('mute').setAttribute('aria-label', v ? 'להפעיל צליל' : 'להשתיק'); }
   function tone(f, t, d, type, vol, dest, slide) { const o = AC.createOscillator(), q = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); q.gain.setValueAtTime(0.0001, t); q.gain.linearRampToValueAtTime(vol, t + 0.012);
     q.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(q); q.connect(dest); o.start(t); o.stop(t + d + 0.03); }
@@ -573,7 +584,7 @@
     whoop: () => { if (!AC) return; const t = AC.currentTime; tone(380, t, 0.16, 'square', 0.16, sG, 1250); tone(760, t + 0.13, 0.2, 'triangle', 0.18, sG, 1700); },
     eagle: () => { if (!AC) return; const t = AC.currentTime; tone(1500, t, 0.5, 'sawtooth', 0.14, sG, 700); tone(1700, t + 0.25, 0.6, 'sawtooth', 0.12, sG, 600); [N.D4, N.A4, N.D5, N.Fs5, N.D5 * 2].forEach((f, i) => tone(f, t + 0.1 + i * 0.09, 0.5, 'square', 0.13, sG)); }
   };
-  $('mute').addEventListener('click', () => { audio(); musicOn = !musicOn; refresh(); });
+  $('mute').addEventListener('click', () => { audio(); setMute(!muted); }); setMute(muted);
 
   // ---------- saved data ----------
   let prof = 0; try { prof = +localStorage.getItem('sulam_prof') || 0; } catch (e) {}
@@ -744,11 +755,14 @@
       eagle.vx = (eagle.vx || 0) * 0.86 + (key.r ? 0.95 : 0) - (key.l ? 0.95 : 0); p.x = Math.max(WALL, Math.min(W - WALL - PW, p.x + eagle.vx)); if (eagle.vx > 0.4) p.face = 1; if (eagle.vx < -0.4) p.face = -1;
       const fj = key.j || jbuf > 0; if (jbuf > 0) jbuf--; if (fj && !eagle.pj) { eagle.boost = 20; sfx.whoop(); feathers(eagle.x, eagle.y + 10, 5); } eagle.pj = fj; if (eagle.boost > 0) eagle.boost--;
       p.y -= Math.min(3.9, 0.6 + eagle.t * 0.05) + (eagle.boost > 0 ? 4.4 : 0) + Math.sin(eagle.t * 0.22) * 0.6; eagle.x = p.x + PW / 2; eagle.y = p.y - 20;
+      { const nT = Math.floor(-(p.y - 120) / GAP), nB = Math.max(0, Math.floor(-(p.y + 160) / GAP)); for (let n = nB; n <= nT; n++) { const q = plat(n), cx = q.x + q.w / 2;
+        if (q.coin && !q.dead && Math.abs(cx - (p.x + PW / 2)) < 130 && Math.abs((q.y - 33) - (p.y + 20)) < 70) { q.coin = false; gotC[q.n] = 1; grabCoin(cx, q.y - 33); for (let i = 0; i < 5; i++) addP({ x: cx + (p.x + PW / 2 - cx) * i / 5, y: q.y - 33 + (p.y - q.y + 53) * i / 5, vx: 0, vy: 0, g: 0, life: 14, c: '#fff3b0', s: 3, w: 1, k: 1 }); }
+        if (q.pc >= 0 && Math.abs((q.y - 74) - (p.y + 20)) < 80) { for (let i = 0; i < 7; i++) addP({ x: cx + (p.x + PW / 2 - cx) * i / 7, y: q.y - 74 + (p.y - q.y + 94) * i / 7, vx: 0, vy: 0, g: 0, life: 18, c: '#fff6c2', s: 4, w: 1, k: 2 }); takePiece(q); } } }
       for (const c of eagle.coins) if (c.on && Math.abs(c.x - eagle.x) < 36 && Math.abs(c.y - (p.y + 10)) < 44) { c.on = false; eagle.got++; grabCoin(c.x, c.y); score += 30; if (eagle.got === 20) ach('coin20'); }
       if (T % 3 === 0) addP({ x: eagle.x + (Math.random() - 0.5) * 70, y: p.y + PH + 6, vx: 0, vy: 2.5, g: 0, life: 26, c: 'rgba(255,217,61,.85)', s: 4, w: 1 });
       if (T % 14 === 0) feathers(eagle.x, eagle.y, 2);
       if (p.y <= ty - 70) { const got = eagle.got, tg = eagle.target; eagleFx = { x: eagle.x, y: eagle.y, t: 0 }; eagle = null; comboT = CT; p.vx = 0; p.vy = 0; p.y = pl.y - PH; p.ground = true; p.sq = -8; land2(tg); camY = Math.min(camY, p.y - 330);
-        if (got) pops.push({ x: W / 2, y: p.y - 60, s: got + ' מטבעות', t: 55, big: 18 }); feathers(p.x, p.y, 14); shake = 6; babble('שכוייח'); } }
+        if (got) pops.push({ x: W / 2, y: p.y - 60, s: '\u200e+' + got, t: 55, big: 17, coin: 1 }); feathers(p.x, p.y, 14); shake = 6; babble('שכוייח'); } }
     camY = Math.min(camY, p.y - 310);
     tickParts();
     tickPops();
@@ -858,7 +872,7 @@
     const tk = pl.type; if (tk !== 'n' && SAY[tk] && d !== 0) { if (!saidKinds[tk]) { saidKinds[tk] = 1; talk(tk, true); } else if (Math.random() < 0.12) talk(tk); }
     if (pl.type === 'spring') { p.vy = -20.5; p.ground = false; p.sq = 10; p.bigJ = true; pl.bo = 12; sfx.spring(); if (++springs === 10) ach('spr'); }
     if (d >= 2) { combo += 1; comboFl += d; comboT = CT; comboPop = 12; bump('j2', 1);
-      pops.push({ x: p.x + PW / 2, y: p.y, s: '\u200e+' + d, t: 46, big: Math.min(34, 17 + combo) });
+      pops.push({ x: p.x + PW / 2, y: p.y, s: '\u200e+' + Math.max(d, n - maxFloor) * 10 + (combo > 1 ? '  רצף ' + combo : ''), t: 46, big: Math.min(24, 15 + combo) });
       if (combo === 10) ach('c10'); if (combo === 20) ach('c20');
       if (combo === 2 && Math.random() < 0.7) talk('start'); else if ([5, 8, 12, 16, 20, 25, 30].indexOf(combo) >= 0) talk('mid');
       if (combo >= 6) { const Lc = lvlOf(n); if (!((S.stars[Lc] | 0) & 2)) { S.stars[Lc] = (S.stars[Lc] | 0) | 2; dirty = true; pops.push({ x: W / 2, y: p.y - 56, s: '★ כוכב: רצף של 6', t: 50, big: 17 }); runCoins += 5; sfx.star(1); } }
@@ -1063,7 +1077,9 @@
     if (LV[bgL].dark && !demo) { const dx = p.x + PW / 2, dy = p.y - cam + 10, q = g.createRadialGradient(dx, dy, 70, dx, dy, 270); q.addColorStop(0, 'rgba(4,6,24,0)'); q.addColorStop(1, 'rgba(4,6,24,.9)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
       const lx = dx + p.face * 17, ly = dy + 12, q2 = g.createRadialGradient(lx, ly, 1, lx, ly, 16); q2.addColorStop(0, 'rgba(255,225,130,.95)'); q2.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q2; g.fillRect(lx - 16, ly - 16, 32, 32); }
     if (say) bubble(say, p.x + PW / 2, p.y - cam);
-    for (const q of pops) { g.globalAlpha = Math.min(1, q.t / 18); label(q.s, Math.max(70, Math.min(W - 70, q.x)), q.y - cam, q.big, '#ffd93d', '#7a1030'); } g.globalAlpha = 1;
+    for (const q of pops) { g.globalAlpha = Math.min(1, q.t / 14) * 0.95; const px = Math.max(70, Math.min(W - 70, q.x)), py = q.y - cam;
+      if (q.coin) { g.font = '900 ' + q.big + 'px Rubik, Arial'; const tw = g.measureText(q.s).width; coin(px - tw / 2 - 10, py - q.big * 0.35, 7, 0); label(q.s, px + 4, py, q.big, '#ffd93d', '#6b3a04'); }
+      else ptLabel(q.s, px, py, q.big); } g.globalAlpha = 1;
 
     if (!VIG) { VIG = document.createElement('canvas'); VIG.width = W; VIG.height = H; const c = VIG.getContext('2d'), q = c.createRadialGradient(W / 2, H * 0.45, 190, W / 2, H * 0.5, 470); q.addColorStop(0, 'rgba(6,8,34,0)'); q.addColorStop(1, 'rgba(6,8,34,.5)'); c.fillStyle = q; c.fillRect(0, 0, W, H); }
     g.drawImage(VIG, 0, 0);
@@ -1161,7 +1177,7 @@
   const msLine = (m, pre) => '<div class="ms' + (m[4] ? ' dn' : '') + '"><span>' + (pre || '') + MT[m[0]](m[1]) + '</span>' + (m[3] && !m[4] ? '<b class="gold">פרס!</b>' : '<b>' + (m[3] ? '✓' : Math.min(m[2], m[1]) + '/' + m[1]) + '</b>') + '</div>';
   function refresh() {
     $('bestline').textContent = (best ? 'השיא שלך: ' + best + ' · ' : '') + 'הישגים: ' + Object.keys(ACH).length + ' מתוך ' + ACHS.length + ' · שחקן ' + (prof ? 'ב׳' : 'א׳');
-    $('mute').style.opacity = musicOn ? 1 : 0.4;
+
     const dd = store.get('daily', {}); $('daily').textContent = 'אתגר יומי' + (dd && dd.date === today() ? ' · ' + dd.best : '');
     $('worlds').innerHTML = ''; WORLDS.forEach((w, i) => { const b = document.createElement('button'), ok = unlocked(i); b.className = 'chip' + (i === world ? ' sel' : '') + (ok ? '' : ' lock'); b.textContent = (i + 1) + '. ' + w.name + (w.soon ? ' (בקרוב)' : '') + (S.done[i] ? ' ✓' : '');
       b.addEventListener('click', () => { if (ok) { S.wsel = i; save(); setWorld(i, 0); reset(); refresh(); } else { mapW = i; panel('map'); } }); $('worlds').appendChild(b); });
@@ -1390,14 +1406,14 @@
   function grabCoin(x, y) { runCoins++; score += 20; bump('co', 1); coinChain = T - coinLast < 75 ? Math.min(coinChain + 1, 12) : 0; coinLast = T; sfx.coin(coinChain);
     flyC.push({ x0: x, y0: y - camY, t: 0 }); addP({ x, y, vx: 0, vy: 0, g: 0, life: 18, c: 'rgba(255,240,170,.95)', s: 8, gr: 2.3, fl: 1, w: 1, k: 4 });
     for (let i = 0; i < 8; i++) { const a = i * 0.785; addP({ x, y, vx: Math.cos(a) * 3.3, vy: Math.sin(a) * 3.3, g: 0.05, life: 22, c: i % 2 ? '#fff6c2' : '#ffd93d', s: 4, w: 1, k: 2, rot: a }); }
-    pops.push({ x, y: y - 10, s: '\u200e+1', t: 30, big: 16 }); }
+  }
   function flyTick() { for (const q of flyC) q.t++; flyC = flyC.filter(q => { if (q.t >= 24) { hudB = 10; return false; } return true; });
     for (const q of flyW) q.t++; flyW = flyW.filter(q => { if (q.t >= 60) { bookB = 14; return false; } return true; }); if (hudB > 0) hudB--; if (bookB > 0) bookB--; }
   function book(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#7a1f2b'; rr(g, -15, -11, 30, 22, 3); g.fill(); g.fillStyle = '#fff6dc'; rr(g, -13, -9, 12.5, 17, 2); g.fill(); rr(g, 0.5, -9, 12.5, 17, 2); g.fill();
     g.strokeStyle = '#1b1230'; g.lineWidth = 2; rr(g, -15, -11, 30, 22, 3); g.stroke(); g.fillStyle = 'rgba(122,74,8,.6)'; for (let i = 0; i < 3; i++) { g.fillRect(-11, -5 + i * 4, 9, 1.4); g.fillRect(3, -5 + i * 4, 9, 1.4); } g.restore(); }
   function drawFly() { for (const q of flyC) { const k = Math.min(1, q.t / 24), e = k * k * (3 - 2 * k), cx = q.x0 * 0.55 + 70 * 0.45, cy = Math.min(q.y0, 260) - 110,
       x = (1 - e) * (1 - e) * q.x0 + 2 * (1 - e) * e * cx + e * e * 70, y = (1 - e) * (1 - e) * q.y0 + 2 * (1 - e) * e * cy + e * e * 58, sc = 1 + Math.sin(k * Math.PI) * 0.35 - k * 0.35;
-      g.save(); g.translate(x, y); g.scale(sc, sc); coin(0, 0, 11, q.x0); g.restore(); }
+      g.save(); g.translate(x, y); g.scale(sc, sc); coin(0, 0, 11, q.x0); g.restore(); if (k < 0.6) { g.globalAlpha = 1 - k / 0.6; label('\u200e+1', x + 18, y - 8, 15, '#ffd93d', '#6b3a04'); g.globalAlpha = 1; } }
     if (flyW.length || bookB > 0) book(24, 168, 1 + bookB * 0.03);
     for (const q of flyW) { if (q.t < 0) continue; let x, y, sz; const y0 = q.y - 40 - q.i * 26;
       if (q.t < 34) { const k = Math.min(1, q.t / 12); x = q.x; y = y0 - q.t * 0.6; sz = 14 + 12 * (1 - Math.pow(1 - k, 3)); }
@@ -1405,6 +1421,8 @@
       label(q.s, x, y, sz | 0, '#fff6c2', '#7a4a08'); } }
 
   // ---------- particles: shapes for trails and jump effects ----------
+  // points and bonuses: light text, thinner, never gold and never with a coin
+  function ptLabel(t, x, y, sz) { g.font = '700 ' + Math.round(sz * 0.9) + 'px Rubik, Arial'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#123a7a'; g.strokeText(t, x, y); g.fillStyle = '#f2f8ff'; g.fillText(t, x, y); }
   function star5(c, x, y, R1, r1, rot) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = (rot || 0) - Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r1 : R1; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
   function drawPart(c, q, px, py) { const z = q.s, k = q.k; c.fillStyle = q.c;
     if (k === 1) { c.beginPath(); c.arc(px, py, z / 2, 0, 7); c.fill(); }
@@ -1699,7 +1717,7 @@
   loadProfile(); selWorld(); mapW = world;
   if (QS.get('dbg')) window.__s = { get v() { return { running, world, round, floor: maxFloor, last: lastFloor, score, x: p.x, y: p.y, vx: p.vx, vy: p.vy, ground: p.ground, combo, comboFl, bestCombo, word: bigWord && bigWord.s, banner: banner && banner.v, parts: parts.length, coins: runCoins, eagle: !!eagle, lvc: lvcOn, fell: fallOn, free: fallFree, rises, say: say && say.s, rv: !$('rv').classList.contains('hide'), flyC: flyC.length, S, won: !$('win').classList.contains('hide'), over: !$('over').classList.contains('hide') }; }, key, plat: n => plat(n), LV, WORLDS, bump, shabbat, sim: (n, fn) => { let i = 0; for (; i < n && running; i++) { fn(); if (!lvcOn) step(); fxTick(); if (lvcOn && QS.get('autocard')) lvcGo(); } return i; }, milestone,
     reveal: id => { revQ.push(id === 'verse' ? { t: 'verse', L: 0 } : { t: 'item', id }); return openReveal(); }, revealGo, card: () => { lvcInfo = { L: lvlOf(maxFloor), gain: 8 }; openCard(); return lvcOn; }, lvcGo, lvcStop,
-    riseUp, cam: () => camY, talk: k => { sayCD = 0; say = null; talk(k, true); return say && say.s; }, claimN, items: ITEMS, has, starsAll, grab: () => grabCoin(W / 2, camY + 300), SAY, panel, act };
+    riseUp, popDemo: () => { grabCoin(W / 2 - 80, camY + 430); pops.push({ x: W / 2 + 70, y: camY + 440, s: '\u200e+30  רצף 3', t: 46, big: 18 }); pops.push({ x: W / 2, y: camY + 300, s: '\u200e+8', t: 55, big: 17, coin: 1 }); }, eagleNow: n => { callEagle(n); return !!eagle; }, cam: () => camY, talk: k => { sayCD = 0; say = null; talk(k, true); return say && say.s; }, claimN, items: ITEMS, has, starsAll, grab: () => grabCoin(W / 2, camY + 300), SAY, panel, act };
   refresh();
   reset(); requestAnimationFrame(frame);
 })();
